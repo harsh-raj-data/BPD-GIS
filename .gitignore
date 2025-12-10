@@ -1,0 +1,115 @@
+# BPD GIS - Git Ignore File
+# Skip files that can be regenerated using CLI commands
+
+# ============================================
+# Node Dependencies (npm install)
+# ============================================
+node_modules/
+package-lock.json
+
+# ============================================
+# Environment Variables (Contains secrets)
+# ============================================
+.env
+.env.local
+.env.production
+.env.development
+
+# Keep .env.example as template
+!.env.example
+
+# ============================================
+# MBTiles (npm run generate-tiles)
+# ============================================
+backend/src/tiles/*.mbtiles
+
+# Keep tiles directory structure
+!backend/src/tiles/.gitkeep
+
+# ============================================
+# Temporary Files (Auto-generated)
+# ============================================
+backend/temp/
+backend/temp_export/
+temp/
+*.tmp
+
+# ============================================
+# Logs
+# ============================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# ============================================
+# Build Outputs (npm run build)
+# ============================================
+frontend/build/
+frontend/dist/
+frontend/.next/
+backend/dist/
+backend/build/
+
+# ============================================
+# Development
+# ============================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# Test Coverage
+# ============================================
+coverage/
+.nyc_output/
+
+# ============================================
+# PM2 (Process Manager)
+# ============================================
+.pm2/
+pm2.config.js
+
+# ============================================
+# Database Exports (Can be regenerated)
+# ============================================
+*.json.backup
+dump/
+backup/
+
+# ============================================
+# Client Data (KEEP THESE - Cannot regenerate)
+# ============================================
+# DO NOT ignore these folders - they contain client GeoJSON data
+# ../Road Construction Depatment/
+# ../Youth Arts and Culture/
+
+# ============================================
+# OS Files
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ============================================
+# Editor Directories
+# ============================================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ============================================
+# Documentation (Generated)
+# ============================================
+# Keep documentation files
+!*.md
