@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/static/css/main.766ea556.css",
+    "main.js": "/static/js/main.e69d1375.js",
+    "static/media/BPD_LOGO.jpg": "/static/media/BPD_LOGO.2b88f2fe327dde827de8.jpg",
+    "static/media/polygon-shape.svg": "/static/media/polygon-shape.9dd47923770b4318896e64195cded031.svg",
+    "index.html": "/index.html",
+    "main.766ea556.css.map": "/static/css/main.766ea556.css.map",
+    "main.e69d1375.js.map": "/static/js/main.e69d1375.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.766ea556.css",
+    "static/js/main.e69d1375.js"
+  ]
+}
