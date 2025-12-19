@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import MenuIcon from "@mui/icons-material/Menu";
-import logo_bipard from "../../assets/images/BIPARD_logo.png";
+import logo_bipard from "../../assets/images/BPD_LOGO.jpg";
 import "./Header.css";
 
 const Header = ({ onMenuToggle }) => {
@@ -82,8 +82,8 @@ const Header = ({ onMenuToggle }) => {
           }}
         >
           {isMobile
-            ? "BIPARD"
-            : (process.env.REACT_APP_HEADER_TITLE || "Bihar Institute of Public Administration and Rural Development")}
+            ? "P&DD BIHAR"
+            : "PLANNING & DEVELOPMENT DEPARTMENT, BIHAR"}
         </h1>
       </div>
     </header>

@@ -38,10 +38,8 @@ const MapContainer = () => {
     setVisibleLayers((prev) => {
       const isVisible = prev.some((l) => l.id === layer.id);
       if (isVisible) {
-        // Remove layer
         return prev.filter((l) => l.id !== layer.id);
       } else {
-        // Add layer
         return [...prev, layer];
       }
     });

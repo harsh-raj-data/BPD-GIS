@@ -8,27 +8,22 @@ const constants = require("./config/constants");
 
 // Initialize Express app
 const app = express();
-const port = constants.APP_PORT || 3000;
+const port = constants.APP_PORT || 5001;
 
 // ============================================
 // MIDDLEWARE
 // ============================================
 
-// CORS configuration
 const corsOptions = {
   origin: "*",
   methods: ["GET", "POST", "PUT", "DELETE"],
 };
 app.use(cors(corsOptions));
 
-// Body parsers
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
-
-// Static files (if needed)
 app.use(express.static(path.join(__dirname, "public")));
 
-// Request logging middleware
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
   next();
@@ -38,24 +33,37 @@ app.use((req, res, next) => {
 // ROUTES
 // ============================================
 
-// Health check endpoint
 app.get("/health", (req, res) => {
   res.json({
     status: "ok",
-    service: "BIPARD GIS Backend (Clean)",
+    service: "BIPARD GIS Backend",
     timestamp: new Date().toISOString(),
     environment: constants.ENV,
   });
 });
 
-// GIS API routes
 app.use("/api", gisRoutes);
+
+// ============================================
+// SERVE REACT FRONTEND (SPA)
+// ============================================
+
+// Serve static files from public folder
+app.use(express.static(path.join(__dirname, "public")));
+
+// Handle React Router - serve index.html for all non-API routes
+app.get("*", (req, res, next) => {
+  // Skip API routes
+  if (req.path.startsWith("/api")) {
+    return next();
+  }
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 // ============================================
 // ERROR HANDLING
 // ============================================
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     message: "Endpoint not found",
@@ -63,7 +71,6 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error("Global error handler:", err);
   res.status(500).json({
@@ -77,21 +84,12 @@ app.use((err, req, res, next) => {
 // ============================================
 
 app.listen(port, () => {
-  console.log("=".repeat(50));
-  console.log("BIPARD GIS Backend (Clean) - Started");
-  console.log("=".repeat(50));
-  console.log(`Environment: ${constants.ENV}`);
-  console.log(`Server running at: http://localhost:${port}`);
-  console.log(`MongoDB: ${constants.MONGO_HOST}:${constants.MONGO_PORT}/${constants.MONGO_DB}`);
-  console.log("=".repeat(50));
-  console.log("\nAvailable endpoints:");
-  console.log(`  GET  /health - Health check`);
-  console.log(`  GET  /api/gis/:tileName/:z/:x/:y.pbf - Serve tiles`);
-  console.log(`  POST /api/gis/layer-details - Get layer details`);
-  console.log(`  POST /api/mongo/generic - Generic MongoDB query`);
-  console.log(`  GET  /api/departments - Get all departments`);
-  console.log(`  GET  /api/map-layers - Get all map layers`);
-  console.log("=".repeat(50));
+  console.log("=".repeat(55));
+  console.log("  BIPARD GIS Backend - Started");
+  console.log("=".repeat(55));
+  console.log(`  Local Server: http://localhost:${port}`);
+  console.log(`  MongoDB: ${constants.MONGO_HOST}:${constants.MONGO_PORT}/${constants.MONGO_DB}`);
+  console.log("=".repeat(55));
 });
 
 module.exports = app;

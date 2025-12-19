@@ -1,0 +1,48 @@
+/* Custom styling for layer info popups */
+
+.layer-info-popup .maplibregl-popup-content {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  padding: 16px;
+  font-family: "Montserrat", sans-serif;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.layer-info-popup .maplibregl-popup-close-button {
+  font-size: 24px;
+  color: #666;
+  padding: 8px 12px;
+  right: 8px;
+  top: 8px;
+  transition: all 0.2s ease;
+}
+
+.layer-info-popup .maplibregl-popup-close-button:hover {
+  color: #667eea;
+  background-color: rgba(102, 126, 234, 0.1);
+  border-radius: 4px;
+}
+
+.layer-info-popup .maplibregl-popup-tip {
+  border-top-color: #ffffff;
+}
+
+/* Scrollbar styling */
+.layer-info-popup .maplibregl-popup-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.layer-info-popup .maplibregl-popup-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.layer-info-popup .maplibregl-popup-content::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 3px;
+}
+
+.layer-info-popup .maplibregl-popup-content::-webkit-scrollbar-thumb:hover {
+  background: #5568d3;
+}

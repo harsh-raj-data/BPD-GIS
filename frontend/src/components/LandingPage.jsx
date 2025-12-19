@@ -1,95 +1,22 @@
 import React, { useEffect, useState } from "react";
 import {
   Button,
-  Typography,
-  Box,
-  useMediaQuery,
   CircularProgress,
+  Box,
 } from "@mui/material";
-import { makeStyles } from "@mui/styles";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import BIPARDLogo from "../assets/images/BIPARD_logo.png";
 import { API_BASE_URL } from "../constants/config";
-
-const useStyles = makeStyles((theme) => ({
-  kioskContainer: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "space-evenly",
-    height: "100vh",
-    padding: "2rem 1rem",
-    boxSizing: "border-box",
-    overflow: "hidden",
-  },
-  logo: ({ isSmallScreen }) => ({
-    width: isSmallScreen ? "120px" : "180px",
-    height: isSmallScreen ? "120px" : "180px",
-    marginBottom: "1.5rem",
-    position: "relative",
-    maxWidth: "25vw",
-    maxHeight: "25vw",
-  }),
-  logoInner: {
-    position: "absolute",
-    top: "25%",
-    left: "25%",
-    width: "50%",
-    height: "50%",
-    backgroundSize: "200%",
-    backgroundPosition: "center",
-    borderRadius: "50%",
-  },
-  title: {
-    color: "#ffffff",
-    fontSize: "1.8rem",
-    fontWeight: 700,
-    textAlign: "center",
-    marginBottom: "0.2rem",
-  },
-  landingImage: ({ isSmallScreen }) => ({
-    width: isSmallScreen ? "200px" : "300px",
-    height: "auto",
-    display: "block",
-    maxWidth: "90%",
-  }),
-  button: ({ isSmallScreen }) => ({
-    width: isSmallScreen ? "50%" : "15%",
-    height: "50px",
-    backgroundColor: "#203D54 !important",
-    fontFamily: "Montserrat, sans-serif !important",
-    border: "1px white solid !important",
-    color: "white !important",
-    fontWeight: "600 !important",
-    borderRadius: "15px !important",
-    fontSize: "1.2rem",
-    textTransform: "none !important",
-    boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
-  }),
-  gis: ({ isSmallScreen }) => ({
-    fontWeight: 900,
-    width: isSmallScreen ? "auto" : "100%",
-    textAlign: "center",
-    fontFamily: "Inter !important",
-    fontSize: isSmallScreen ? "20px !important" : "39.037px !important",
-    fontStyle: "normal",
-    fontWeight: "700",
-  }),
-}));
+import BPDLogo from "../assets/images/BPD_LOGO.jpg";
 
 const LandingPage = () => {
   const location = useLocation();
-  const isSmallScreen = useMediaQuery("(max-width:600px)");
-  const classes = useStyles({ isSmallScreen });
   const navigate = useNavigate();
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const innerLogoRef = React.useRef(null);
 
   useEffect(() => {
-    console.log("Landing page - fetching departments");
     const fetchDepartments = async () => {
       try {
         const response = await axios.post(`${API_BASE_URL}/api/mongo/generic`, {
@@ -109,63 +36,84 @@ const LandingPage = () => {
     fetchDepartments();
   }, []);
 
-  useEffect(() => {
-    if (!innerLogoRef.current) return;
-
-    const keyframes = [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(360deg)" },
-    ];
-
-    const options = {
-      duration: 6000,
-      iterations: Infinity,
-      easing: "linear",
-    };
-
-    const animation = innerLogoRef.current.animate(keyframes, options);
-
-    return () => {
-      animation.cancel();
-    };
-  }, [isSmallScreen]);
-
   const handleButtonClick = () => {
     navigate(`map${location.search}`, { state: { departments } });
   };
 
   return (
-    <Box className={classes.kioskContainer}>
-      <div className={classes.logo}>
-        <img
-          src={BIPARDLogo}
-          alt="BIPARD Logo"
-          style={{ width: "100%", height: "100%" }}
-        />
-        <div
-          ref={innerLogoRef}
-          style={{
-            position: "absolute",
-            top: "15%",
-            left: "15%",
-            width: "70%",
-            height: "70%",
-            backgroundImage: `url(${BIPARDLogo})`,
-            backgroundSize: "143%",
-            backgroundPosition: "center",
-            borderRadius: "50%",
-          }}
-        />
-      </div>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100vh",
+        width: "100vw",
+        backgroundColor: "#ffffff",
+      }}
+    >
       {loading ? (
-        <CircularProgress />
-      ) : error ? (
-        <Typography color="error">{error}</Typography>
+        <CircularProgress size={60} sx={{ color: "#1e3c72" }} />
       ) : (
-        <Button className={classes.button} onClick={handleButtonClick}>
-          Explore
-        </Button>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "2.5rem",
+          }}
+        >
+          {/* Logo */}
+          <Box
+            sx={{
+              width: { xs: "180px", md: "250px" },
+              height: { xs: "180px", md: "250px" },
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              "& img": {
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+              },
+            }}
+          >
+            <img src={BPDLogo} alt="BPD Logo" />
+          </Box>
+
+          {/* Explore Button */}
+          <Button
+            onClick={handleButtonClick}
+            sx={{
+              width: { xs: "220px", md: "280px" },
+              height: { xs: "55px", md: "65px" },
+              background: "linear-gradient(135deg, #0066cc 0%, #0052a3 50%, #003d7a 100%)",
+              fontFamily: "Montserrat, sans-serif",
+              color: "white",
+              fontWeight: 700,
+              borderRadius: "40px",
+              fontSize: { xs: "1.1rem", md: "1.3rem" },
+              textTransform: "uppercase",
+              letterSpacing: "3px",
+              boxShadow: "0 6px 18px rgba(0, 102, 204, 0.35), 0 3px 8px rgba(0, 0, 0, 0.12)",
+              transition: "all 0.3s ease",
+              "&:hover": {
+                transform: "translateY(-3px)",
+                background: "linear-gradient(135deg, #0052a3 0%, #0066cc 50%, #0080ff 100%)",
+                boxShadow: "0 10px 25px rgba(0, 102, 204, 0.4), 0 6px 12px rgba(0, 0, 0, 0.15)",
+              },
+              "&:active": {
+                transform: "translateY(-1px)",
+                boxShadow: "0 6px 18px rgba(0, 102, 204, 0.35)",
+              },
+            }}
+          >
+            Explore GIS
+          </Button>
+        </Box>
       )}
+
     </Box>
   );
 };

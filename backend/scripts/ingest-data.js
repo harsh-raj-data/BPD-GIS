@@ -42,6 +42,9 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "BSRDCL_Roads",
       layer_type: "line",
+      asset_icon_colour: "#FF6B35",
+      line_color: "#FF6B35",
+      line_width: 3,
       data_file: "../../Road Construction Depatment/BSRDCL_Roads.geojson",
     },
     {
@@ -51,6 +54,9 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "National_Highway",
       layer_type: "line",
+      asset_icon_colour: "#4ECDC4",
+      line_color: "#4ECDC4",
+      line_width: 4,
       data_file: "../../Road Construction Depatment/National_Highway.geojson",
     },
     {
@@ -60,6 +66,9 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "RcdRoads",
       layer_type: "line",
+      asset_icon_colour: "#FFD93D",
+      line_color: "#FFD93D",
+      line_width: 2,
       data_file: "../../Road Construction Depatment/RcdRoads.geojson",
     },
     // Youth Arts & Culture
@@ -76,6 +85,8 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "Museums",
       layer_type: "circle",
+      asset_icon_colour: "#6C5CE7",
+      circle_color: "#6C5CE7",
       data_file: "../../Youth Arts and Culture/Museums.geojson",
     },
     {
@@ -85,6 +96,8 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "Archaeological_Sites",
       layer_type: "circle",
+      asset_icon_colour: "#00B894",
+      circle_color: "#00B894",
       data_file: "../../Youth Arts and Culture/Archaeological_Sites.geojson",
     },
     {
@@ -94,6 +107,8 @@ const DATA_CONFIG = {
       type: "sub_layer",
       collection_name: "Cultural_Sites",
       layer_type: "circle",
+      asset_icon_colour: "#E84393",
+      circle_color: "#E84393",
       data_file: "../../Youth Arts and Culture/Cultural_Sites.geojson",
     },
   ],
