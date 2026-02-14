@@ -22,38 +22,15 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckIcon from "@mui/icons-material/Check";
 import HorizontalRuleIcon from "@mui/icons-material/HorizontalRule";
 import MapIcon from "@mui/icons-material/Map";
-import BusinessIcon from "@mui/icons-material/Business";
 import DirectionsCarIcon from "@mui/icons-material/DirectionsCar";
-import ConstructionIcon from "@mui/icons-material/Construction";
-import WaterIcon from "@mui/icons-material/Water";
-import LandscapeIcon from "@mui/icons-material/Landscape";
-import WarningIcon from "@mui/icons-material/Warning";
-import AgricultureIcon from "@mui/icons-material/Agriculture";
-import FlashOnIcon from "@mui/icons-material/FlashOn";
-import OpacityIcon from "@mui/icons-material/Opacity";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
-import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
-import Diversity3OutlinedIcon from "@mui/icons-material/Diversity3Outlined";
-import AssuredWorkloadOutlinedIcon from "@mui/icons-material/AssuredWorkloadOutlined";
+import ChildCareIcon from "@mui/icons-material/ChildCare";
 import fill from "../../assets/images/polygon-shape.svg";
 
 const defaultIcon = MapIcon;
 
 const departmentIcons = {
-  "Bihar Overview": MapIcon,
-  "Industry Department, Bihar": BusinessIcon,
   "Road Construction Department, Bihar": DirectionsCarIcon,
-  "Rural Works Department, Bihar": ConstructionIcon,
-  "Water Resources Department, Bihar": WaterIcon,
-  "Mines Department, Bihar": LandscapeIcon,
-  "Disaster Management Department, Bihar": WarningIcon,
-  "Rural Development Department, Bihar": AgricultureIcon,
-  "Electricity Department, Bihar": FlashOnIcon,
-  "Minor Irrigation Department, Bihar": OpacityIcon,
-  "Health Department, Bihar": LocalHospitalIcon,
-  "Youth, Arts & Culture Department, Bihar": Diversity3OutlinedIcon,
-  "Law Department, Bihar": AssuredWorkloadOutlinedIcon,
-  "Education Department, Bihar": AccountBalanceOutlinedIcon,
+  "Social Welfare Department, Bihar": ChildCareIcon,
 };
 
 const LayerMenuOriginal = ({

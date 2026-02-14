@@ -1,0 +1,90 @@
+[{
+  "_id": {
+    "$oid": "6939bc8f82d341b53e0032b3"
+  },
+  "id": 1,
+  "parent_id": 1,
+  "layer": "Road Construction",
+  "type": "layer"
+},
+{
+  "_id": {
+    "$oid": "6939bc8f82d341b53e0032b4"
+  },
+  "id": 2,
+  "parent_id": 1,
+  "layer": "BSRDCL Roads",
+  "type": "sub_layer",
+  "collection_name": "BSRDCL_Roads",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/BSRDCL_Roads.geojson"
+},
+{
+  "_id": {
+    "$oid": "6939bc8f82d341b53e0032c9"
+  },
+  "id": 3,
+  "parent_id": 1,
+  "layer": "National Highway",
+  "type": "sub_layer",
+  "collection_name": "National_Highway",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/National_Highway.geojson"
+},
+{
+  "_id": {
+    "$oid": "6939bc9482d341b53e003360"
+  },
+  "id": 4,
+  "parent_id": 1,
+  "layer": "RCD Roads",
+  "type": "sub_layer",
+  "collection_name": "RcdRoads",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/RcdRoads.geojson"
+},
+{
+  "_id": {
+    "$oid": "6939bca082d341b53e003b7c"
+  },
+  "id": 5,
+  "parent_id": 2,
+  "layer": "Cultural Heritage",
+  "type": "layer"
+},
+{
+  "_id": {
+    "$oid": "6939bca082d341b53e003b7d"
+  },
+  "id": 6,
+  "parent_id": 5,
+  "layer": "Museums",
+  "type": "sub_layer",
+  "collection_name": "Museums",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Museums.geojson"
+},
+{
+  "_id": {
+    "$oid": "6939bca082d341b53e003b97"
+  },
+  "id": 7,
+  "parent_id": 5,
+  "layer": "Archaeological Sites",
+  "type": "sub_layer",
+  "collection_name": "Archaeological_Sites",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Archaeological_Sites.geojson"
+},
+{
+  "_id": {
+    "$oid": "6939bca082d341b53e003bd0"
+  },
+  "id": 8,
+  "parent_id": 5,
+  "layer": "Cultural Sites",
+  "type": "sub_layer",
+  "collection_name": "Cultural_Sites",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Cultural_Sites.geojson"
+}]

@@ -1,117 +1,11 @@
+const path = require("path");
+const fs = require("fs");
 const layersService = require("../services/layers.service");
-const Joi = require("joi");
+
+const BOUNDARIES_DIR = path.join(__dirname, "..", "data", "boundaries");
 
 /**
- * Fetch GIS layer details
- * POST /gis/layer-details
- */
-async function getLayerDetails(req, res) {
-  try {
-    const apiReqBody = req.body;
-
-    if (!Array.isArray(apiReqBody)) {
-      return res.status(400).json({
-        message: "Request body must be an array",
-      });
-    }
-
-    const layerDetails = await layersService.fetchLayerDetails(apiReqBody);
-
-    res.status(200).json(layerDetails);
-  } catch (error) {
-    console.error("Error in getLayerDetails controller:", error);
-    res.status(500).json({
-      message: "Error fetching layer details",
-      error: error.message,
-    });
-  }
-}
-
-/**
- * Generic MongoDB query
- * POST /mongo/generic
- */
-async function genericQuery(req, res) {
-  try {
-    const schema = Joi.object({
-      collection_name: Joi.string().required(),
-      filters: Joi.array().default([]),
-      limit: Joi.number().default(100),
-      offset: Joi.number().default(0),
-      distinct_key: Joi.string().default("false"),
-    });
-
-    const { error, value } = schema.validate(req.body);
-
-    if (error) {
-      return res.status(400).json({
-        message: "Validation error",
-        error: error.details[0].message,
-      });
-    }
-
-    const { collection_name, filters, limit, offset, distinct_key } = value;
-
-    const results = await layersService.performMongoQuery(
-      collection_name,
-      filters,
-      limit,
-      offset,
-      distinct_key
-    );
-
-    res.status(200).json(results);
-  } catch (error) {
-    console.error("Error in genericQuery controller:", error);
-    res.status(500).json({
-      message: "Error performing query",
-      error: error.message,
-    });
-  }
-}
-
-/**
- * Fetch LGD codes
- * POST /mongo/fetch-lgd
- */
-async function fetchLgds(req, res) {
-  try {
-    const schema = Joi.object({
-      collection_name: Joi.string().required(),
-      filters: Joi.array().default([]),
-      lgd_key: Joi.string().required(),
-    });
-
-    const { error, value } = schema.validate(req.body);
-
-    if (error) {
-      return res.status(400).json({
-        message: "Validation error",
-        error: error.details[0].message,
-      });
-    }
-
-    const { collection_name, filters, lgd_key } = value;
-
-    const lgdCodes = await layersService.fetchLgds(
-      collection_name,
-      filters,
-      lgd_key
-    );
-
-    res.status(200).json(lgdCodes);
-  } catch (error) {
-    console.error("Error in fetchLgds controller:", error);
-    res.status(500).json({
-      message: "Error fetching LGD codes",
-      error: error.message,
-    });
-  }
-}
-
-/**
- * Get all departments
- * GET /departments
+ * Get all departments from MongoDB
  */
 async function getDepartments(req, res) {
   try {
@@ -119,16 +13,12 @@ async function getDepartments(req, res) {
     res.status(200).json(departments);
   } catch (error) {
     console.error("Error in getDepartments controller:", error);
-    res.status(500).json({
-      message: "Error fetching departments",
-      error: error.message,
-    });
+    res.status(500).json({ message: "Error fetching departments", error: error.message });
   }
 }
 
 /**
- * Get all map layers
- * GET /map-layers
+ * Get all map layers from MongoDB
  */
 async function getMapLayers(req, res) {
   try {
@@ -136,17 +26,41 @@ async function getMapLayers(req, res) {
     res.status(200).json(layers);
   } catch (error) {
     console.error("Error in getMapLayers controller:", error);
-    res.status(500).json({
-      message: "Error fetching map layers",
-      error: error.message,
-    });
+    res.status(500).json({ message: "Error fetching map layers", error: error.message });
+  }
+}
+
+/**
+ * Get boundary polygon(s) from static files
+ * GET /boundaries/:level/:name
+ */
+async function getBoundary(req, res) {
+  try {
+    const { level, name } = req.params;
+    let filePath;
+
+    if (level === "districts") {
+      filePath = path.join(BOUNDARIES_DIR, "districts.json");
+    } else if (["blocks", "panchayats", "villages"].includes(level)) {
+      filePath = path.join(BOUNDARIES_DIR, level, `${name}.json`);
+    } else {
+      return res.status(400).json({ message: "Invalid boundary level" });
+    }
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ message: "Boundary data not found" });
+    }
+
+    const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    res.status(200).json(data);
+  } catch (error) {
+    console.error("Error in getBoundary controller:", error);
+    res.status(500).json({ message: "Error fetching boundary", error: error.message });
   }
 }
 
 module.exports = {
-  getLayerDetails,
-  genericQuery,
-  fetchLgds,
   getDepartments,
   getMapLayers,
+  getBoundary,
 };

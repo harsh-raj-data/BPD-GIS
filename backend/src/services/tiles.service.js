@@ -1,9 +1,9 @@
 const path = require("path");
+const fs = require("fs");
 const MBTiles = require("@mapbox/mbtiles");
 const tilebelt = require("@mapbox/tilebelt");
 const turf = require("@turf/turf");
 const zlib = require("zlib");
-const mongoService = require("./mongo.service");
 
 /**
  * Tiles Service
@@ -51,83 +51,59 @@ class TilesService {
   }
 
   /**
-   * Get boundary polygon from MongoDB
+   * Get boundary polygon from static boundary files
    */
   async getBoundaryPolygon(region, regionCode) {
     try {
       console.log(`Fetching polygon for region: ${region}, code: ${regionCode}`);
 
-      // Map region to collection and query field
-      const boundaryConfig = this._getBoundaryConfig(region);
-      if (!boundaryConfig) {
-        throw new Error(`Unknown region: ${region}`);
-      }
+      const boundariesDir = path.join(__dirname, "..", "data", "boundaries");
 
-      const { collectionName, queryField } = boundaryConfig;
+      // Map region to static file location and match field
+      const regionMap = {
+        DIST_CENSUS: { file: "districts.json", level: "districts" },
+        BLOCK_BOUNDARY: { dir: "blocks", level: "blocks" },
+        PANCHAYAT_BOUNDARY: { dir: "panchayats", level: "panchayats" },
+        VILLAGE_BOUNDARY: { dir: "villages", level: "villages" },
+      };
 
-      // Query MongoDB
-      const query = {};
-      query[queryField] = regionCode;
-
-      const document = await mongoService.findOne(collectionName, query);
-
-      if (!document) {
-        console.log(`No document found for ${region} with ${queryField}=${regionCode}`);
+      const cfg = regionMap[region.toUpperCase()];
+      if (!cfg) {
+        console.log(`Unknown region type: ${region}`);
         return null;
       }
 
-      // Extract polygon geometry from document
-      const polygonData = this._extractPolygonFromDocument(document);
-
-      if (!polygonData) {
-        console.log(`No geometry data found in document`);
+      // For districts, search the single districts.json
+      // For others, we'd need to scan directories — but tile filtering
+      // primarily uses districts, so handle that case
+      let filePath;
+      if (cfg.file) {
+        filePath = path.join(boundariesDir, cfg.file);
+      } else {
+        // Cannot easily look up without knowing the parent — skip filtering
+        console.log(`Region filtering for ${region} not supported without parent context`);
         return null;
       }
 
-      console.log(`Found polygon data for ${region}`);
-      return polygonData;
+      if (!fs.existsSync(filePath)) {
+        console.log(`Boundary file not found: ${filePath}`);
+        return null;
+      }
+
+      const items = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+      const match = items.find((item) => item.name === regionCode);
+
+      if (match && match.geometry) {
+        console.log(`Found polygon data for ${region}`);
+        return match.geometry;
+      }
+
+      console.log(`No matching boundary found for ${regionCode}`);
+      return null;
     } catch (error) {
       console.error("Error fetching polygon data:", error);
       return null;
     }
-  }
-
-  /**
-   * Get boundary configuration for region
-   */
-  _getBoundaryConfig(region) {
-    const configs = {
-      ASSEMBLY_BOUNDARY: {
-        collectionName: "ASSEMBLY_BOUNDARY",
-        queryField: "properties.CONST_NAME",
-      },
-      BLOCK_BOUNDARY: {
-        collectionName: "BLOCK_BOUNDARY",
-        queryField: "properties.BLK_NAME",
-      },
-      DIST_CENSUS: {
-        collectionName: "Dist_Census",
-        queryField: "properties.DISTRICT",
-      },
-      COMMISSIONARY: {
-        collectionName: "Commissionary",
-        queryField: "properties.Division",
-      },
-      PANCHAYAT_BOUNDARY: {
-        collectionName: "PANCHAYAT_BOUNDARY",
-        queryField: "properties.GP_NAME",
-      },
-      SUB_DIVISION_BOUNDARY: {
-        collectionName: "SUB_DIVISION_BOUNDARY",
-        queryField: "properties.S_DIV_NAME",
-      },
-      VILLAGE_BOUNDARY: {
-        collectionName: "VILLAGE_BOUNDARY",
-        queryField: "properties.Vill_Name",
-      },
-    };
-
-    return configs[region.toUpperCase()];
   }
 
   /**

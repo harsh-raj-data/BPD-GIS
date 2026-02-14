@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from "react";
 import MenuIcon from "@mui/icons-material/Menu";
 import logo_bipard from "../../assets/images/BPD_LOGO.jpg";
+import HeaderFilterDropdown from "./HeaderFilterDropdown";
 import "./Header.css";
 
-const Header = ({ onMenuToggle }) => {
+const Header = ({
+  onMenuToggle,
+  selections,
+  boundaryOptions,
+  boundaryLoading,
+  onBoundarySelect,
+  onBoundaryReset,
+}) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [is1080x1920, setIs1080x1920] = useState(
     window.innerWidth === 1080 && window.innerHeight === 1920
@@ -85,6 +93,17 @@ const Header = ({ onMenuToggle }) => {
             ? "P&DD BIHAR"
             : "PLANNING & DEVELOPMENT DEPARTMENT, BIHAR"}
         </h1>
+      </div>
+
+      {/* Right - Filter Dropdown */}
+      <div style={{ flexShrink: 0, marginRight: "8px" }}>
+        <HeaderFilterDropdown
+          selections={selections}
+          options={boundaryOptions}
+          loading={boundaryLoading}
+          onSelect={onBoundarySelect}
+          onReset={onBoundaryReset}
+        />
       </div>
     </header>
   );

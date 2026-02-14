@@ -1,0 +1,16 @@
+[{
+  "_id": {
+    "$oid": "6939bc8f82d341b53e0032b1"
+  },
+  "id": 1,
+  "department": "Road Construction Department, Bihar",
+  "image_url": "../assets/images/rcd.png"
+},
+{
+  "_id": {
+    "$oid": "6939bc8f82d341b53e0032b2"
+  },
+  "id": 2,
+  "department": "Youth, Arts & Culture Department, Bihar",
+  "image_url": "../assets/images/yacd.png"
+}]

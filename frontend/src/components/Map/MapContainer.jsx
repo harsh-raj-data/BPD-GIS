@@ -10,6 +10,8 @@ import Header from "../UI/Header";
 import LayerMenuOriginal from "../Layers/LayerMenuOriginal";
 import { useMapLayers } from "../../hooks/useMapLayers";
 import { useGeolocation } from "../../hooks/useGeolocation";
+import { useBoundaryFilter } from "../../hooks/useBoundaryFilter";
+import { useBoundaryHighlight } from "../../hooks/useBoundaryHighlight";
 import { Box, CircularProgress, IconButton, Tooltip } from "@mui/material";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
 import "./MapContainer.css";
@@ -19,7 +21,7 @@ const MapContainer = () => {
   const [visibleLayers, setVisibleLayers] = useState([]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Fetch departments and layers
+  // Fetch departments and layers (static — no API)
   const {
     departments,
     loading,
@@ -49,6 +51,19 @@ const MapContainer = () => {
   const handleMenuToggle = useCallback(() => {
     setIsMenuOpen((prev) => !prev);
   }, []);
+
+  // Boundary filter hook
+  const {
+    selections,
+    options: boundaryOptions,
+    loading: boundaryLoading,
+    selectedBoundary,
+    handleSelect: handleBoundarySelect,
+    handleReset: handleBoundaryReset,
+  } = useBoundaryFilter();
+
+  // Boundary highlight — inverse mask + outline + zoom
+  useBoundaryHighlight(map, selectedBoundary);
 
   // Geolocation hook
   const {
@@ -90,8 +105,15 @@ const MapContainer = () => {
 
   return (
     <div className="map-container-wrapper">
-      {/* Header Bar */}
-      <Header onMenuToggle={handleMenuToggle} />
+      {/* Header Bar — includes filter popover */}
+      <Header
+        onMenuToggle={handleMenuToggle}
+        selections={selections}
+        boundaryOptions={boundaryOptions}
+        boundaryLoading={boundaryLoading}
+        onBoundarySelect={handleBoundarySelect}
+        onBoundaryReset={handleBoundaryReset}
+      />
 
       {/* Layer Menu Sidebar */}
       <LayerMenuOriginal

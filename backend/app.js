@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const gisRoutes = require("./src/routes/gis.routes");
 const constants = require("./config/constants");
+const { connectToMongo } = require("./config/mongo-db");
 
 // Initialize Express app
 const app = express();
@@ -83,12 +84,23 @@ app.use((err, req, res, next) => {
 // START SERVER
 // ============================================
 
-app.listen(port, () => {
+app.listen(port, async () => {
   console.log("=".repeat(55));
-  console.log("  BIPARD GIS Backend - Started");
+  console.log("  BPD GIS Backend - Started");
   console.log("=".repeat(55));
   console.log(`  Local Server: http://localhost:${port}`);
-  console.log(`  MongoDB: ${constants.MONGO_HOST}:${constants.MONGO_PORT}/${constants.MONGO_DB}`);
+  console.log("  Layers: MBTiles (local files)");
+  console.log("  Boundaries: Static JSON (local files)");
+
+  // Test MongoDB connection (non-blocking — tiles/boundaries work without it)
+  try {
+    await connectToMongo();
+    console.log("  MongoDB: Connected successfully");
+  } catch (error) {
+    console.warn("  MongoDB: Connection failed —", error.message);
+    console.warn("  (Tile and boundary endpoints still work)");
+  }
+
   console.log("=".repeat(55));
 });
 

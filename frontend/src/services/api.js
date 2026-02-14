@@ -36,21 +36,6 @@ api.interceptors.response.use(
 );
 
 /**
- * Departments API
- */
-export const departmentsApi = {
-  getAll: () => api.get("/departments"),
-};
-
-/**
- * Layers API
- */
-export const layersApi = {
-  getAll: () => api.get("/map-layers"),
-  getDetails: (layerRequests) => api.post("/gis/layer-details", layerRequests),
-};
-
-/**
  * Tiles API
  */
 export const tilesApi = {
@@ -65,33 +50,18 @@ export const tilesApi = {
 };
 
 /**
- * MongoDB Generic Query API
+ * Boundaries API (static files)
  */
-export const mongoApi = {
-  query: (collectionName, filters = [], options = {}) =>
-    api.post("/mongo/generic", {
-      collection_name: collectionName,
-      filters,
-      limit: options.limit || 100,
-      skip: options.skip || 0,
-      sort: options.sort,
-    }),
+export const boundariesApi = {
+  get: (level, name) => api.get(`/boundaries/${level}/${name}`),
 };
 
 /**
- * Assets API
+ * Layers API (from MongoDB)
  */
-export const assetsApi = {
-  create: (assetData) => api.post("/mongo/asset-create", assetData),
-  addReview: (reviewData) => api.post("/mongo/asset-review", reviewData),
-  getReviews: (assetId) => api.get(`/mongo/asset-review?asset_id=${assetId}`),
-  countByRegion: (region, regionCode) =>
-    api.get(`/gis/asset-count?region=${region}&regionCode=${regionCode}`),
-  countNearPolyline: (coordinates, bufferDistanceKm = 4) =>
-    api.post("/gis/count-assets", {
-      coordinates,
-      bufferDistanceKm,
-    }),
+export const layersApi = {
+  getDepartments: () => api.get("/departments"),
+  getMapLayers: () => api.get("/layers"),
 };
 
 /**

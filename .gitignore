@@ -19,12 +19,9 @@ package-lock.json
 !.env.example
 
 # ============================================
-# MBTiles (npm run generate-tiles)
+# MBTiles — KEEP these, app needs them (no MongoDB to regenerate)
 # ============================================
-backend/src/tiles/*.mbtiles
-
-# Keep tiles directory structure
-!backend/src/tiles/.gitkeep
+# backend/src/tiles/*.mbtiles  ← NOT ignored, required for local operation
 
 # ============================================
 # Temporary Files (Auto-generated)
@@ -107,6 +104,12 @@ Thumbs.db
 .idea/
 *.sublime-project
 *.sublime-workspace
+
+# ============================================
+# Claude Code
+# ============================================
+.claude/
+nul
 
 # ============================================
 # Documentation (Generated)

@@ -1,43 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   Button,
-  CircularProgress,
   Box,
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
-import { API_BASE_URL } from "../constants/config";
 import BPDLogo from "../assets/images/BPD_LOGO.jpg";
 
 const LandingPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [departments, setDepartments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const response = await axios.post(`${API_BASE_URL}/api/mongo/generic`, {
-          collection_name: "departments",
-          filters: [],
-          limit: 50,
-          offset: 0,
-        });
-        setDepartments(response.data);
-      } catch (err) {
-        console.error("Failed to fetch departments:", err);
-        setError("Failed to fetch departments");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDepartments();
-  }, []);
 
   const handleButtonClick = () => {
-    navigate(`map${location.search}`, { state: { departments } });
+    navigate(`map${location.search}`);
   };
 
   return (
@@ -52,10 +26,7 @@ const LandingPage = () => {
         backgroundColor: "#ffffff",
       }}
     >
-      {loading ? (
-        <CircularProgress size={60} sx={{ color: "#1e3c72" }} />
-      ) : (
-        <Box
+      <Box
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -112,7 +83,6 @@ const LandingPage = () => {
             Explore GIS
           </Button>
         </Box>
-      )}
 
     </Box>
   );

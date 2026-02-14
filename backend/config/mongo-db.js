@@ -49,6 +49,12 @@ async function connectToMongo() {
   }
 }
 
+async function getDb(dbName) {
+  await connectToMongo();
+  return client.db(dbName || constants.MONGO_DB);
+}
+
 module.exports = {
   connectToMongo,
+  getDb,
 };

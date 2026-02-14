@@ -1,0 +1,120 @@
+[{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd864e"
+  },
+  "id": 1,
+  "parent_id": 1,
+  "layer": "Road Construction",
+  "type": "layer"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd864f"
+  },
+  "id": 2,
+  "parent_id": 1,
+  "layer": "BSRDCL Roads",
+  "type": "sub_layer",
+  "collection_name": "BSRDCL_Roads",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/BSRDCL_Roads.geojson",
+  "line_color": "#1E88E5",
+  "line_width": 3
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8650"
+  },
+  "id": 3,
+  "parent_id": 1,
+  "layer": "National Highway",
+  "type": "sub_layer",
+  "collection_name": "National_Highway",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/National_Highway.geojson",
+  "line_color": "#E53935",
+  "line_width": 4
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8651"
+  },
+  "id": 4,
+  "parent_id": 1,
+  "layer": "RCD Roads",
+  "type": "sub_layer",
+  "collection_name": "RcdRoads",
+  "layer_type": "line",
+  "data_file": "../../Road Construction Depatment/RcdRoads.geojson",
+  "line_color": "#43A047",
+  "line_width": 2
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8652"
+  },
+  "id": 5,
+  "parent_id": 2,
+  "layer": "Cultural Heritage",
+  "type": "layer"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8653"
+  },
+  "id": 6,
+  "parent_id": 5,
+  "layer": "Museums",
+  "type": "sub_layer",
+  "collection_name": "Museums",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Museums.geojson",
+  "circle_color": "#8E24AA"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8654"
+  },
+  "id": 7,
+  "parent_id": 5,
+  "layer": "Archaeological Sites",
+  "type": "sub_layer",
+  "collection_name": "Archaeological_Sites",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Archaeological_Sites.geojson",
+  "circle_color": "#FF6F00"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8655"
+  },
+  "id": 8,
+  "parent_id": 5,
+  "layer": "Cultural Sites",
+  "type": "sub_layer",
+  "collection_name": "Cultural_Sites",
+  "layer_type": "circle",
+  "data_file": "../../Youth Arts and Culture/Cultural_Sites.geojson",
+  "circle_color": "#00ACC1"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8661"
+  },
+  "id": 9,
+  "parent_id": 3,
+  "layer": "ICDS (Anganwadi)",
+  "type": "layer"
+},
+{
+  "_id": {
+    "$oid": "6939e07f1afb953bc5cd8662"
+  },
+  "id": 10,
+  "parent_id": 9,
+  "layer": "Anganwadi Centers",
+  "type": "sub_layer",
+  "collection_name": "AGANWADI_Apr",
+  "layer_type": "circle",
+  "circle_color": "#E91E63"
+}]

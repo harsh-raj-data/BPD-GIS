@@ -8,7 +8,8 @@ class MongoService {
   /**
    * Get MongoDB database instance
    */
-  async getDatabase() {
+  async getDatabase(dbName) {
+    if (dbName) return await mongoDataSource.getDb(dbName);
     return await mongoDataSource.connectToMongo();
   }
 
