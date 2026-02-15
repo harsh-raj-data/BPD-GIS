@@ -2,7 +2,7 @@
  * Custom hook for user geolocation
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 export const useGeolocation = (map, options = {}) => {
   const [userLocation, setUserLocation] = useState(null);
@@ -10,9 +10,11 @@ export const useGeolocation = (map, options = {}) => {
   const [tracking, setTracking] = useState(false);
   const watchIdRef = useRef(null);
   const markerRef = useRef(null);
+  const mapRef = useRef(map);
+  mapRef.current = map;
 
   // Start tracking user location
-  const startTracking = () => {
+  const startTracking = useCallback(() => {
     if (!navigator.geolocation) {
       setError("Geolocation is not supported by your browser");
       return;
@@ -24,27 +26,22 @@ export const useGeolocation = (map, options = {}) => {
     const successHandler = (position) => {
       const { latitude, longitude } = position.coords;
       const location = [longitude, latitude];
+      const currentMap = mapRef.current;
 
       setUserLocation(location);
 
-      if (map && map.isStyleLoaded()) {
-        // Add or update marker
+      if (currentMap && currentMap.isStyleLoaded()) {
         if (!markerRef.current) {
-          // Create geolocation source and layer
-          if (!map.getSource("user-location")) {
-            map.addSource("user-location", {
+          if (!currentMap.getSource("user-location")) {
+            currentMap.addSource("user-location", {
               type: "geojson",
               data: {
                 type: "Feature",
-                geometry: {
-                  type: "Point",
-                  coordinates: location,
-                },
+                geometry: { type: "Point", coordinates: location },
               },
             });
 
-            // Add outer circle (pulse effect)
-            map.addLayer({
+            currentMap.addLayer({
               id: "user-location-outer",
               type: "circle",
               source: "user-location",
@@ -58,8 +55,7 @@ export const useGeolocation = (map, options = {}) => {
               },
             });
 
-            // Add inner circle (solid green dot)
-            map.addLayer({
+            currentMap.addLayer({
               id: "user-location-inner",
               type: "circle",
               source: "user-location",
@@ -75,20 +71,14 @@ export const useGeolocation = (map, options = {}) => {
             markerRef.current = true;
           }
         } else {
-          // Update existing marker position
-          if (map.getSource("user-location")) {
-            map.getSource("user-location").setData({
+          if (currentMap.getSource("user-location")) {
+            currentMap.getSource("user-location").setData({
               type: "Feature",
-              geometry: {
-                type: "Point",
-                coordinates: location,
-              },
+              geometry: { type: "Point", coordinates: location },
             });
           }
         }
       }
-
-      console.log("[Geolocation] User location:", latitude, longitude);
     };
 
     const errorHandler = (err) => {
@@ -110,67 +100,55 @@ export const useGeolocation = (map, options = {}) => {
       console.error("[Geolocation] Error:", errorMessage);
     };
 
-    // Watch position with high accuracy
     watchIdRef.current = navigator.geolocation.watchPosition(
       successHandler,
       errorHandler,
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
-  };
+  }, []);
 
   // Stop tracking user location
-  const stopTracking = () => {
+  const stopTracking = useCallback(() => {
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
     }
 
-    // Remove marker from map
-    if (map && markerRef.current) {
-      if (map.getLayer("user-location-inner")) {
-        map.removeLayer("user-location-inner");
-      }
-      if (map.getLayer("user-location-outer")) {
-        map.removeLayer("user-location-outer");
-      }
-      if (map.getSource("user-location")) {
-        map.removeSource("user-location");
-      }
+    const currentMap = mapRef.current;
+    if (currentMap && markerRef.current) {
+      try {
+        if (currentMap.getLayer("user-location-inner")) currentMap.removeLayer("user-location-inner");
+        if (currentMap.getLayer("user-location-outer")) currentMap.removeLayer("user-location-outer");
+        if (currentMap.getSource("user-location")) currentMap.removeSource("user-location");
+      } catch { /* map may be disposed */ }
       markerRef.current = null;
     }
 
     setTracking(false);
     setUserLocation(null);
-  };
+  }, []);
 
   // Fly to user location
-  const flyToUserLocation = () => {
-    if (userLocation && map) {
-      map.flyTo({
+  const flyToUserLocation = useCallback(() => {
+    const currentMap = mapRef.current;
+    if (userLocation && currentMap) {
+      currentMap.flyTo({
         center: userLocation,
         zoom: 15,
         duration: 2000,
       });
     }
-  };
+  }, [userLocation]);
 
-  // Auto-start tracking if enabled in options
+  // Cleanup on unmount -- always clear the watch
   useEffect(() => {
-    if (options.autoStart && map && map.isStyleLoaded()) {
-      startTracking();
-    }
-
-    // Cleanup on unmount
     return () => {
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
       }
     };
-  }, [map, options.autoStart]);
+  }, []);
 
   return {
     userLocation,

@@ -1,5 +1,5 @@
 /**
- * useBoundaryFilter — manages cascading District → Block → Panchayat → Village filter state.
+ * useBoundaryFilter -- manages cascading District -> Block -> Panchayat -> Village filter state.
  *
  * Dropdown options come from static boundaryHierarchy.json.
  * Boundary polygons are fetched from GET /api/boundaries/:level/:name (static files on backend).
@@ -7,8 +7,7 @@
 
 import { useState, useMemo, useCallback, useRef } from "react";
 import hierarchy from "../constants/boundaryHierarchy.json";
-import axios from "axios";
-import { API_BASE_URL } from "../constants/config";
+import { boundariesApi } from "../services/api";
 
 const sorted = (arr) => [...arr].sort((a, b) => a.localeCompare(b));
 
@@ -25,10 +24,12 @@ export function useBoundaryFilter() {
     district: null, block: null, panchayat: null, village: null,
   });
   const [selectedBoundary, setSelectedBoundary] = useState(null);
+  const [loading, setLoading] = useState({
+    district: false, block: false, panchayat: false, village: false,
+  });
 
-  // Keep a ref to the latest selections so fetchBoundary always reads fresh values
-  const selectionsRef = useRef(selections);
-  selectionsRef.current = selections;
+  // Track the latest fetch to avoid stale responses
+  const fetchIdRef = useRef(0);
 
   // Derive dropdown options from static hierarchy
   const options = useMemo(() => {
@@ -43,13 +44,8 @@ export function useBoundaryFilter() {
     };
   }, [selections.district, selections.block, selections.panchayat]);
 
-  const loading = { district: false, block: false, panchayat: false, village: false };
-
   /**
    * Fetch boundary polygon from static backend API.
-   * @param {string} levelKey - district|block|panchayat|village
-   * @param {string} name - the selected boundary name
-   * @param {object} currentSelections - the selections object at call time
    */
   const fetchBoundary = useCallback(async (levelKey, name, currentSelections) => {
     if (!name) { setSelectedBoundary(null); return; }
@@ -71,12 +67,17 @@ export function useBoundaryFilter() {
 
     if (!parentName) return;
 
+    const thisId = ++fetchIdRef.current;
+
+    setLoading((prev) => ({ ...prev, [levelKey]: true }));
+
     try {
-      const resp = await axios.get(
-        `${API_BASE_URL}/api/boundaries/${apiPath}/${encodeURIComponent(parentName)}`
-      );
-      const items = resp.data; // array of { name, geometry }
-      const match = items.find((item) => item.name === name);
+      const items = await boundariesApi.get(apiPath, parentName);
+
+      // Only apply if this is still the latest fetch
+      if (fetchIdRef.current !== thisId) return;
+
+      const match = Array.isArray(items) ? items.find((item) => item.name === name) : null;
 
       if (match && match.geometry) {
         setSelectedBoundary({
@@ -87,39 +88,42 @@ export function useBoundaryFilter() {
       }
     } catch (err) {
       console.error(`[useBoundaryFilter] Failed to fetch ${levelKey} boundary:`, err);
+      if (fetchIdRef.current === thisId) {
+        setSelectedBoundary(null);
+      }
+    } finally {
+      setLoading((prev) => ({ ...prev, [levelKey]: false }));
     }
   }, []);
 
-  // Handle selection
+  // Handle selection -- uses state updater to avoid stale closures
   const handleSelect = useCallback((levelKey, value) => {
     const idx = LEVELS.indexOf(levelKey);
 
-    // Build the new selections immediately
-    const prev = selectionsRef.current;
-    const next = { ...prev, [levelKey]: value };
-    for (let i = idx + 1; i < LEVELS.length; i++) next[LEVELS[i]] = null;
-    setSelections(next);
+    setSelections((prev) => {
+      const next = { ...prev, [levelKey]: value };
+      for (let i = idx + 1; i < LEVELS.length; i++) next[LEVELS[i]] = null;
 
-    if (value) {
-      fetchBoundary(levelKey, value, next);
-    } else {
-      // Cleared — show parent boundary or nothing
-      if (idx > 0) {
-        const parentKey = LEVELS[idx - 1];
-        if (next[parentKey]) {
-          fetchBoundary(parentKey, next[parentKey], next);
+      // Fetch boundary with the new selections (run after state update via microtask)
+      Promise.resolve().then(() => {
+        if (value) {
+          fetchBoundary(levelKey, value, next);
+        } else if (idx > 0 && next[LEVELS[idx - 1]]) {
+          fetchBoundary(LEVELS[idx - 1], next[LEVELS[idx - 1]], next);
         } else {
           setSelectedBoundary(null);
         }
-      } else {
-        setSelectedBoundary(null);
-      }
-    }
+      });
+
+      return next;
+    });
   }, [fetchBoundary]);
 
   const handleReset = useCallback(() => {
+    fetchIdRef.current++;
     setSelections({ district: null, block: null, panchayat: null, village: null });
     setSelectedBoundary(null);
+    setLoading({ district: false, block: false, panchayat: false, village: false });
   }, []);
 
   return { selections, options, loading, selectedBoundary, handleSelect, handleReset };

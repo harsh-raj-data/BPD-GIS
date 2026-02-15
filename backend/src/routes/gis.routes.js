@@ -4,6 +4,7 @@ const router = express.Router();
 // Controllers
 const tilesController = require("../controllers/tiles.controller");
 const layersController = require("../controllers/layers.controller");
+const districtStatsController = require("../controllers/districtStats.controller");
 
 /**
  * GIS Routes
@@ -22,6 +23,13 @@ router.get("/layers", layersController.getMapLayers);
 
 // Serve MBTiles
 router.get("/gis/:tileName/:z/:x/:y.pbf", tilesController.serveTile);
+
+// ============================================
+// DISTRICT STATS (from MongoDB)
+// ============================================
+
+router.get("/district-stats/compare", districtStatsController.compareDistricts);
+router.get("/district-stats", districtStatsController.getAllDistrictStats);
 
 // ============================================
 // BOUNDARY DATA (static files)

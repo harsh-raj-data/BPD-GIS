@@ -10,6 +10,8 @@ import { useEffect, useCallback, useRef } from "react";
 import { Popup } from "maplibre-gl";
 import { tilesApi } from "../../services/api";
 import { LAYER_TYPES } from "../../constants/config";
+import { buildPopupHtml } from "../../utils/popupUtils";
+import AnganwadiIcon from "../../assets/LOGO/Anganwadi.png";
 import "./LayerPopup.css";
 
 // Bihar state boundaries (approximate bounding box)
@@ -18,44 +20,53 @@ const BIHAR_BOUNDS = [83.3, 24.3, 88.3, 27.6];
 // Must match the IDs in useBoundaryHighlight.js
 const BOUNDARY_MASK_LAYER = "boundary-mask-fill";
 
+// Icon id used for Anganwadi symbol layer
+const AWC_ICON_ID = "anganwadi-icon";
+
 const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
   const popupRef = useRef(null);
   // Keep a ref of the latest visibleLayers so the idle handler always sees current state
   const visibleRef = useRef(visibleLayers);
   visibleRef.current = visibleLayers;
+  // Track event handlers for cleanup
+  const handlersRef = useRef(new Map());
+  // Track whether the AWC icon has been loaded into the map sprite
+  const iconLoadedRef = useRef(false);
 
   /**
-   * Format feature properties for display in popup
+   * Pre-load the Anganwadi icon into the map sprite using HTMLImageElement.
+   * (CRA inlines small PNGs as data URLs which map.loadImage can't fetch.)
    */
-  const formatProperties = (properties) => {
-    if (!properties) return "<p>No data available</p>";
+  useEffect(() => {
+    if (!map) return;
 
-    let html = '<div style="max-height: 300px; overflow-y: auto; font-family: Montserrat, sans-serif;">';
-    html += '<table style="width: 100%; border-collapse: collapse;">';
+    const doLoad = () => {
+      if (iconLoadedRef.current || map.hasImage(AWC_ICON_ID)) {
+        iconLoadedRef.current = true;
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          if (!map.hasImage(AWC_ICON_ID)) {
+            map.addImage(AWC_ICON_ID, img);
+          }
+          iconLoadedRef.current = true;
+        } catch (e) {
+          console.error("[LayerManager] addImage error:", e);
+        }
+      };
+      img.onerror = (e) => console.error("[LayerManager] Icon load failed:", e);
+      img.src = AnganwadiIcon;
+    };
 
-    Object.entries(properties).forEach(([key, value]) => {
-      if (key.startsWith("_") || key === "geometry") return;
-
-      const formattedKey = key
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-
-      html += `
-        <tr style="border-bottom: 1px solid #e0e0e0;">
-          <td style="padding: 8px; font-weight: 600; color: #333; vertical-align: top; min-width: 120px;">
-            ${formattedKey}
-          </td>
-          <td style="padding: 8px; color: #666;">
-            ${value !== null && value !== undefined ? value : "N/A"}
-          </td>
-        </tr>
-      `;
-    });
-
-    html += "</table></div>";
-    return html;
-  };
+    if (map.isStyleLoaded()) {
+      doLoad();
+    } else {
+      map.once("load", doLoad);
+    }
+  }, [map]);
 
   /**
    * Handle layer click to show popup
@@ -69,19 +80,12 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
 
       if (popupRef.current) popupRef.current.remove();
 
-      const popupContent = `
-        <div style="min-width: 250px; max-width: 400px;">
-          <h3 style="margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid #667eea; color: #333; font-size: 16px; font-family: Montserrat, sans-serif;">
-            ${layerName}
-          </h3>
-          ${formatProperties(feature.properties)}
-        </div>
-      `;
+      const popupContent = buildPopupHtml(layerName, feature.properties);
 
       const popup = new Popup({
         closeButton: true,
         closeOnClick: false,
-        maxWidth: "400px",
+        maxWidth: "420px",
         className: "layer-info-popup",
       })
         .setLngLat(coordinates)
@@ -92,6 +96,20 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
     },
     [map]
   );
+
+  /**
+   * Remove event handlers for a specific layer
+   */
+  const removeLayerHandlers = useCallback((layerId) => {
+    if (!map) return;
+    const handlers = handlersRef.current.get(layerId);
+    if (handlers) {
+      map.off("click", layerId, handlers.click);
+      map.off("mouseenter", layerId, handlers.mouseenter);
+      map.off("mouseleave", layerId, handlers.mouseleave);
+      handlersRef.current.delete(layerId);
+    }
+  }, [map]);
 
   /**
    * Ensure a vector tile source + layer exists on the map for a given config.
@@ -108,7 +126,6 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
         layer: layerName,
         line_color,
         line_width,
-        circle_color,
         fill_color,
         asset_icon_colour,
       } = layerConfig;
@@ -117,26 +134,29 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
       const layerId = `layer-${collection_name}`;
 
       try {
-        // Source already exists → just make visible
+        // Source already exists -> just make visible (if layer exists)
         if (map.getSource(sourceId)) {
           if (map.getLayer(layerId)) {
             map.setLayoutProperty(layerId, "visibility", "visible");
+            return true;
           }
-          return true;
+          // Source exists but layer doesn't yet (icon may have been loading) — fall through
         }
 
-        // Need to add source + layer — only possible when style is ready
+        // Need style to be ready
         if (!map.isStyleLoaded()) return false;
 
-        const minZoom = layer_type === "line" ? 5 : 0;
-
-        map.addSource(sourceId, {
-          type: "vector",
-          tiles: [tilesApi.getTileUrl(collection_name, "{z}", "{x}", "{y}")],
-          minzoom: minZoom,
-          maxzoom: 14,
-          bounds: BIHAR_BOUNDS,
-        });
+        // Add source if it doesn't exist
+        if (!map.getSource(sourceId)) {
+          const minZoom = layer_type === "line" ? 5 : 0;
+          map.addSource(sourceId, {
+            type: "vector",
+            tiles: [tilesApi.getTileUrl(collection_name, "{z}", "{x}", "{y}")],
+            minzoom: minZoom,
+            maxzoom: 14,
+            bounds: BIHAR_BOUNDS,
+          });
+        }
 
         let layerStyle = {
           id: layerId,
@@ -151,24 +171,74 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
               type: "line",
               paint: {
                 "line-color": line_color || asset_icon_colour || "#FF5722",
-                "line-width": line_width || 2,
-                "line-opacity": 0.8,
+                "line-width": [
+                  "interpolate", ["linear"], ["zoom"],
+                  5, (line_width || 2) * 1.2,
+                  8, (line_width || 2) * 1.8,
+                  10, (line_width || 2) * 2.5,
+                  13, (line_width || 2) * 3.5,
+                ],
+                "line-opacity": 0.85,
               },
             };
             break;
-          case LAYER_TYPES.CIRCLE:
-            layerStyle = {
-              ...layerStyle,
-              type: "circle",
-              paint: {
-                "circle-radius": 6,
-                "circle-color": circle_color || asset_icon_colour || "#2196F3",
-                "circle-stroke-width": 2,
-                "circle-stroke-color": "#FFFFFF",
-                "circle-opacity": 0.8,
-              },
-            };
+          case LAYER_TYPES.CIRCLE: {
+            // Use Anganwadi icon as symbol layer
+            if (map.hasImage(AWC_ICON_ID)) {
+              layerStyle = {
+                ...layerStyle,
+                type: "symbol",
+                layout: {
+                  "icon-image": AWC_ICON_ID,
+                  "icon-size": 0.3,
+                  "icon-allow-overlap": false,
+                  "icon-ignore-placement": false,
+                  "icon-padding": 2,
+                },
+              };
+            } else {
+              // Icon not loaded yet — load via HTMLImageElement, then add layer
+              const iconImg = new Image();
+              iconImg.crossOrigin = "anonymous";
+              iconImg.onload = () => {
+                try {
+                  if (!map.hasImage(AWC_ICON_ID)) {
+                    map.addImage(AWC_ICON_ID, iconImg);
+                  }
+                  iconLoadedRef.current = true;
+                  if (map.getLayer(layerId)) return;
+
+                  let beforeId;
+                  try { if (map.getLayer(BOUNDARY_MASK_LAYER)) beforeId = BOUNDARY_MASK_LAYER; } catch {}
+
+                  map.addLayer({
+                    id: layerId,
+                    source: sourceId,
+                    "source-layer": collection_name,
+                    type: "symbol",
+                    layout: {
+                      "icon-image": AWC_ICON_ID,
+                      "icon-size": 0.3,
+                      "icon-allow-overlap": false,
+                      "icon-ignore-placement": false,
+                      "icon-padding": 2,
+                    },
+                  }, beforeId);
+
+                  const ch = (e) => handleLayerClick(e, layerName);
+                  const meh = () => { map.getCanvas().style.cursor = "pointer"; };
+                  const mlh = () => { map.getCanvas().style.cursor = ""; };
+                  map.on("click", layerId, ch);
+                  map.on("mouseenter", layerId, meh);
+                  map.on("mouseleave", layerId, mlh);
+                  handlersRef.current.set(layerId, { click: ch, mouseenter: meh, mouseleave: mlh });
+                } catch (e) { console.error("[LayerManager] Error adding icon layer:", e); }
+              };
+              iconImg.src = AnganwadiIcon;
+              return true;
+            }
             break;
+          }
           case LAYER_TYPES.FILL:
             layerStyle = {
               ...layerStyle,
@@ -185,7 +255,6 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
         }
 
         // Insert BELOW boundary mask so layers are clipped to selected area.
-        // If no mask exists (no filter active), beforeId is undefined → layer goes on top.
         let beforeId;
         try {
           if (map.getLayer(BOUNDARY_MASK_LAYER)) {
@@ -195,16 +264,21 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
 
         map.addLayer(layerStyle, beforeId);
 
-        // Interaction handlers
-        map.on("click", layerId, (e) => handleLayerClick(e, layerName));
-        map.on("mouseenter", layerId, () => {
-          map.getCanvas().style.cursor = "pointer";
-        });
-        map.on("mouseleave", layerId, () => {
-          map.getCanvas().style.cursor = "";
+        // Store handlers for proper cleanup later
+        const clickHandler = (e) => handleLayerClick(e, layerName);
+        const mouseenterHandler = () => { map.getCanvas().style.cursor = "pointer"; };
+        const mouseleaveHandler = () => { map.getCanvas().style.cursor = ""; };
+
+        map.on("click", layerId, clickHandler);
+        map.on("mouseenter", layerId, mouseenterHandler);
+        map.on("mouseleave", layerId, mouseleaveHandler);
+
+        handlersRef.current.set(layerId, {
+          click: clickHandler,
+          mouseenter: mouseenterHandler,
+          mouseleave: mouseleaveHandler,
         });
 
-        console.log(`[LayerManager] Added layer: ${layerName} (${collection_name})`);
         if (onLayerLoad) onLayerLoad(layerConfig);
         return true;
       } catch (error) {
@@ -212,12 +286,11 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
         return false;
       }
     },
-    [map, onLayerLoad, handleLayerClick]
+    [map, onLayerLoad, handleLayerClick, removeLayerHandlers]
   );
 
   /**
    * Reconcile: show desired layers, hide the rest.
-   * Returns true if all desired layers are now on the map.
    */
   const reconcile = useCallback(() => {
     if (!map) return true;
@@ -254,14 +327,13 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
 
   /**
    * Run reconcile whenever visibleLayers changes.
-   * If some layers couldn't be added (style busy), the idle handler will retry.
    */
   useEffect(() => {
     reconcile();
   }, [visibleLayers, reconcile]);
 
   /**
-   * Also reconcile on every map "idle" — catches deferred adds when style was busy.
+   * Also reconcile on every map "idle" -- catches deferred adds when style was busy.
    */
   useEffect(() => {
     if (!map) return;
@@ -270,12 +342,23 @@ const LayerManager = ({ map, visibleLayers, onLayerLoad }) => {
     return () => map.off("idle", onIdle);
   }, [map, reconcile]);
 
-  /** Cleanup popup on unmount */
+  /** Cleanup popup and all event handlers on unmount */
   useEffect(() => {
     return () => {
       if (popupRef.current) popupRef.current.remove();
+      // Remove all registered event handlers
+      handlersRef.current.forEach((handlers, layerId) => {
+        try {
+          if (map) {
+            map.off("click", layerId, handlers.click);
+            map.off("mouseenter", layerId, handlers.mouseenter);
+            map.off("mouseleave", layerId, handlers.mouseleave);
+          }
+        } catch { /* map may be disposed */ }
+      });
+      handlersRef.current.clear();
     };
-  }, []);
+  }, [map]);
 
   return null;
 };

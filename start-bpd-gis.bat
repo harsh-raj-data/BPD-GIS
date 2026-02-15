@@ -12,6 +12,17 @@ echo ========================================
 echo Base Directory: %BASE_DIR%
 echo.
 
+REM ---- Kill any existing process on port 3007 ----
+echo [0/2] Freeing port 3007...
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":3007 " ^| findstr "LISTENING"') do (
+    echo   Killing PID %%a on port 3007...
+    taskkill /PID %%a /F >nul 2>&1
+)
+REM Small delay to let the OS release the port
+timeout /t 2 /nobreak >nul
+echo   Port 3007 is free.
+echo.
+
 REM Check and install backend dependencies
 echo [1/2] Checking Backend Dependencies...
 cd /d "%BASE_DIR%\backend"

@@ -1,0 +1,230 @@
+/* ── Route Planner Panel ── */
+.rp-panel {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: 380px;
+  height: calc(100% - 50px);
+  background: #ffffff;
+  box-shadow: -4px 0 24px rgba(0, 40, 100, 0.12);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  animation: rp-slide-in 0.3s ease-out;
+  overflow: hidden;
+}
+
+@keyframes rp-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Header bar */
+.rp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #1565C0, #1a73e8);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.rp-header-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Scrollable body */
+.rp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+/* Sections */
+.rp-section {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.rp-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #7b8a9e;
+  margin-bottom: 10px;
+}
+
+/* Location inputs area */
+.rp-locations {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rp-location-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-swap-btn {
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+/* Route summary */
+.rp-summary {
+  display: flex;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #f0f6ff;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.rp-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rp-summary-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1565C0;
+}
+
+.rp-summary-unit {
+  font-size: 12px;
+  color: #7b8a9e;
+}
+
+/* Buffer toggle group */
+.rp-buffer-group {
+  display: flex;
+  gap: 8px;
+}
+
+.rp-buffer-btn {
+  flex: 1;
+  padding: 6px 0;
+  border: 1.5px solid #d0d7e2;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a6880;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rp-buffer-btn:hover {
+  border-color: #1a73e8;
+  color: #1a73e8;
+}
+
+.rp-buffer-btn.active {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+/* Layer chips */
+.rp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Results list */
+.rp-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #f8f9fb;
+  border-radius: 8px;
+}
+
+.rp-result-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rp-result-name {
+  flex: 1;
+  font-size: 13px;
+  color: #3a4560;
+  font-weight: 500;
+}
+
+.rp-result-count {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+/* Clear button */
+.rp-clear-btn {
+  margin: 16px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #f0f4ff;
+  color: #1a73e8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.rp-clear-btn:hover {
+  background: #dce8ff;
+}
+
+/* Analyzing spinner */
+.rp-analyzing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 12px;
+  color: #7b8a9e;
+}
+
+/* Empty state */
+.rp-empty {
+  text-align: center;
+  padding: 20px 16px;
+  color: #9aa5b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .rp-panel {
+    width: 100%;
+    top: 44px;
+    height: calc(100% - 44px);
+  }
+}

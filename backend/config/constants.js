@@ -8,4 +8,12 @@ module.exports = {
   MONGO_PORT: process.env.MONGO_PORT || 27017,
   MONGO_DB: process.env.MONGO_DB || "GIS",
   MONGO_USER: process.env.MONGO_USER || "",
+
+  // Whitelist of valid tile layer names (must match .mbtiles filenames without extension)
+  VALID_TILE_NAMES: new Set([
+    "BSRDCL_Roads",
+    "National_Highway",
+    "RcdRoads",
+    "AGANWADI_Apr",
+  ]),
 };

@@ -1,5 +1,5 @@
 /**
- * Custom hook for managing map layers data — fetches from MongoDB via API.
+ * Custom hook for managing map layers data -- fetches from MongoDB via API.
  */
 
 import { useState, useEffect, useCallback } from "react";
@@ -16,13 +16,34 @@ export const useMapLayers = () => {
 
     const fetchData = async () => {
       try {
-        const [depts, layers] = await Promise.all([
+        // Fetch independently so partial success is possible
+        const [deptsResult, layersResult] = await Promise.allSettled([
           layersApi.getDepartments(),
           layersApi.getMapLayers(),
         ]);
-        if (!cancelled) {
-          setDepartments(depts);
-          setAllLayers(layers);
+
+        if (cancelled) return;
+
+        if (deptsResult.status === "fulfilled") {
+          // Filter out departments that have no usable tile layers
+          const HIDDEN_DEPTS = ["Youth, Arts & Culture Department, Bihar"];
+          const filtered = deptsResult.value.filter(
+            (d) => !HIDDEN_DEPTS.includes(d.department)
+          );
+          setDepartments(filtered);
+        } else {
+          console.error("Error fetching departments:", deptsResult.reason);
+        }
+
+        if (layersResult.status === "fulfilled") {
+          setAllLayers(layersResult.value);
+        } else {
+          console.error("Error fetching layers:", layersResult.reason);
+        }
+
+        // Only set error if both failed
+        if (deptsResult.status === "rejected" && layersResult.status === "rejected") {
+          setError("Failed to load layer configuration");
         }
       } catch (err) {
         console.error("Error fetching layer config:", err);

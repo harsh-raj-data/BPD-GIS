@@ -1,54 +1,66 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import { Button } from "@mui/material";
 import LandingPage from "./components/LandingPage";
 import MapContainer from "./components/Map/MapContainer";
 import "./App.css";
 
+// Error Boundary to prevent blank-screen crashes
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error("[ErrorBoundary]", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{
+          display: "flex", flexDirection: "column", alignItems: "center",
+          justifyContent: "center", height: "100vh", fontFamily: "Montserrat, sans-serif",
+          backgroundColor: "#f5f5f5", padding: "20px", textAlign: "center",
+        }}>
+          <h2 style={{ color: "#333", marginBottom: "16px" }}>Something went wrong</h2>
+          <p style={{ color: "#666", marginBottom: "24px" }}>
+            The application encountered an unexpected error.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              padding: "10px 24px", background: "#0066cc", color: "white",
+              border: "none", borderRadius: "8px", cursor: "pointer",
+              fontFamily: "Montserrat, sans-serif", fontSize: "14px",
+            }}
+          >
+            Reload Application
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
-  const handleControlPanelClick = () => {
-    window.location.href = "http://localhost:3001";
-  };
-
   return (
-    <Router>
-      <div className="App">
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/map" element={<MapContainer />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-
-        {/* Control Panel Button - Bottom Left */}
-        <Button
-          onClick={handleControlPanelClick}
-          sx={{
-            position: "fixed",
-            bottom: { xs: "15px", md: "20px" },
-            left: { xs: "15px", md: "20px" },
-            padding: { xs: "8px 16px", md: "10px 20px" },
-            minWidth: "auto",
-            background: "linear-gradient(135deg, #0066cc 0%, #003d7a 100%)",
-            fontFamily: "Montserrat, sans-serif",
-            color: "white",
-            fontWeight: 600,
-            borderRadius: "25px",
-            fontSize: { xs: "0.7rem", md: "0.8rem" },
-            textTransform: "uppercase",
-            letterSpacing: "1px",
-            boxShadow: "0 3px 10px rgba(0, 102, 204, 0.3)",
-            transition: "all 0.25s ease",
-            zIndex: 1000,
-            "&:hover": {
-              transform: "translateY(-2px)",
-              background: "linear-gradient(135deg, #0077ee 0%, #0052a3 100%)",
-            },
-          }}
-        >
-          Control Panel
-        </Button>
-      </div>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <div className="App">
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/map" element={<MapContainer />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </Router>
+    </ErrorBoundary>
   );
 }
 

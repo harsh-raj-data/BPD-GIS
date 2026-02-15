@@ -9,26 +9,33 @@ const { connectToMongo } = require("./config/mongo-db");
 
 // Initialize Express app
 const app = express();
-const port = constants.APP_PORT || 5001;
+const port = constants.APP_PORT;
 
 // ============================================
 // MIDDLEWARE
 // ============================================
 
 const corsOptions = {
-  origin: "*",
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: constants.ENV === "production"
+    ? (process.env.CORS_ORIGIN || "http://localhost:3007")
+    : "*",
+  methods: ["GET"],
 };
 app.use(cors(corsOptions));
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+
+// Serve static files from public folder (once)
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  next();
-});
+// Request logging (development only)
+if (constants.ENV === "development") {
+  app.use((req, res, next) => {
+    console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+    next();
+  });
+}
 
 // ============================================
 // ROUTES
@@ -49,12 +56,8 @@ app.use("/api", gisRoutes);
 // SERVE REACT FRONTEND (SPA)
 // ============================================
 
-// Serve static files from public folder
-app.use(express.static(path.join(__dirname, "public")));
-
 // Handle React Router - serve index.html for all non-API routes
 app.get("*", (req, res, next) => {
-  // Skip API routes
   if (req.path.startsWith("/api")) {
     return next();
   }

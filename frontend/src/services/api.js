@@ -65,6 +65,15 @@ export const layersApi = {
 };
 
 /**
+ * District Stats API
+ */
+export const districtStatsApi = {
+  getAll: () => api.get("/district-stats"),
+  compare: (districtNames) =>
+    api.get(`/district-stats/compare?districts=${districtNames.join(",")}`),
+};
+
+/**
  * Health Check API
  */
 export const healthApi = {

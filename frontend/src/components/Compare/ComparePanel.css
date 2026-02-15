@@ -1,0 +1,275 @@
+/* ===== Full-screen overlay ===== */
+.cp-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  background: #0d1117;
+  animation: cpFadeIn 0.25s ease;
+}
+
+@keyframes cpFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Header bar ===== */
+.cp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 42px;
+  background: linear-gradient(135deg, #00897B 0%, #00695C 100%);
+  flex-shrink: 0;
+}
+
+.cp-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.cp-header-title {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.cp-header-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* ===== Selector row ===== */
+.cp-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  flex-shrink: 0;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+
+.cp-selector-district {
+  flex: 1;
+  min-width: 0;
+}
+
+.cp-selector-divider {
+  width: 1px;
+  height: 28px;
+  background: #30363d;
+  flex-shrink: 0;
+}
+
+/* ===== Layer toggle strip ===== */
+.cp-layer-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.cp-layer-strip::-webkit-scrollbar { height: 0; }
+
+.cp-layer-strip-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ===== Content area — fills remaining space ===== */
+.cp-content {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.cp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #8b949e;
+  font-size: 15px;
+}
+
+/* ===== District columns — fill full height ===== */
+.cp-columns {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+}
+
+.cp-cols-1 { grid-template-columns: 1fr; max-width: 800px; margin: 0 auto; }
+.cp-cols-2 { grid-template-columns: 1fr 1fr; }
+.cp-cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.cp-cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+/* ===== Single district panel — hero map layout ===== */
+.cp-district {
+  background: #161b22;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #30363d;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cp-district-name {
+  padding: 6px 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  flex-shrink: 0;
+}
+
+/* ===== Mini map area — fills most of the panel ===== */
+.cp-map-section {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cp-minimap {
+  width: 100%;
+  height: 100%;
+}
+
+.cp-map-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #21262d;
+  color: #8b949e;
+  font-size: 13px;
+}
+
+/* ===== Stat strip — compact horizontal bar below map ===== */
+.cp-stats-strip {
+  display: flex;
+  gap: 1px;
+  background: #30363d;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.cp-stats-strip::-webkit-scrollbar { height: 0; }
+
+.cp-stat-item {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: center;
+  background: #161b22;
+}
+
+.cp-stat-item-value {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e6edf3;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-stat-item-unit {
+  font-size: 9px;
+  font-weight: 400;
+  color: #8b949e;
+}
+
+.cp-stat-item-label {
+  font-size: 8px;
+  font-weight: 600;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Minimized bottom bar ===== */
+.cp-minimized {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #fff;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.1);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  animation: cpSlideUp 0.2s ease;
+}
+
+@keyframes cpSlideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.cp-minimized-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.cp-minimized-hint {
+  color: #999;
+  font-size: 13px;
+}
+
+.cp-minimized-right {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1100px) {
+  .cp-cols-4 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 900px) {
+  .cp-cols-3 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .cp-cols-2,
+  .cp-cols-3,
+  .cp-cols-4 { grid-template-columns: 1fr; }
+
+  .cp-content { padding: 4px; }
+  .cp-columns { gap: 6px; }
+  .cp-selector { flex-direction: column; gap: 6px; }
+  .cp-selector-divider { width: 100%; height: 1px; }
+}
